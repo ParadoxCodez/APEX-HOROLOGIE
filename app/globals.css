@@ -1,0 +1,267 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  --accent: rgba(255, 255, 255, 0.12);
+  cursor: none;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  cursor: none !important;
+}
+
+/* ── Reset ──────────────────────────────────────────────────────── */
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  background-color: var(--background);
+  color: var(--foreground);
+  scroll-behavior: smooth;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ── Global Polish: Noise Texture ──────────────────────────────── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  opacity: 0.4;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ── Global Polish: Selection Color ────────────────────────────── */
+::selection {
+  background: rgba(212, 175, 55, 0.2);
+  color: #FFFFFF;
+}
+
+/* ── Global Polish: Scrollbar ──────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0a0a0a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 55, 0.3);
+  border-radius: 0;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 55, 0.6);
+}
+
+/* ── WatchCard 3D Styles ────────────────────────────────────────── */
+.watch-card {
+  position: relative;
+  background: #111111;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  cursor: none;
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.watch-card:hover {
+  border-color: rgba(212, 175, 55, 0.2);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(212, 175, 55, 0.1),
+    0 40px 80px rgba(0, 0, 0, 0.3);
+}
+
+.watch-card-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: inherit;
+  mix-blend-mode: screen;
+}
+
+.watch-card-image-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: #0d0d0d;
+}
+
+.watch-card-image {
+  object-fit: cover;
+  transition: transform 0.6s ease;
+  transform-origin: center;
+}
+
+.watch-card:hover .watch-card-image {
+  transform: scale(1.05);
+}
+
+.watch-card-border {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(212, 175, 55, 0);
+  transition: border-color 0.4s ease;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.watch-card:hover .watch-card-border {
+  border-color: rgba(212, 175, 55, 0.15);
+}
+
+.watch-card-content {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.watch-card-ref {
+  font-family: var(--font-inter), "Inter", sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  color: rgba(255, 255, 255, 0.25);
+  text-transform: uppercase;
+}
+
+.watch-card-name {
+  font-family: var(--font-playfair), "Playfair Display", serif;
+  font-size: 20px;
+  font-weight: 400;
+  color: #ffffff;
+  line-height: 1.2;
+  margin: 4px 0;
+}
+
+.watch-card-tagline {
+  font-family: var(--font-playfair), "Playfair Display", serif;
+  font-style: italic;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.4);
+  line-height: 1.4;
+}
+
+.watch-card-price {
+  font-family: var(--font-inter), "Inter", sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  color: rgba(255, 255, 255, 0.35);
+  margin-top: 4px;
+}
+
+.watch-card-divider {
+  width: 30px;
+  height: 1px;
+  background: rgba(212, 175, 55, 0.3);
+  margin: 12px 0;
+  transition: width 0.4s ease;
+}
+
+.watch-card:hover .watch-card-divider {
+  width: 50px;
+  background: rgba(212, 175, 55, 0.6);
+}
+
+.watch-card-btn {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.6);
+  font-family: var(--font-inter), "Inter", sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  padding: 0 !important;
+  cursor: none;
+  transition: color 0.3s ease;
+  margin-left: 0 !important;
+}
+
+.watch-card:hover .watch-card-btn {
+  color: #d4af37;
+}
+
+.watch-card-btn svg {
+  transition: transform 0.3s ease;
+}
+
+.watch-card:hover .watch-card-btn svg {
+  transform: translateX(4px);
+}
+
+/* ── Collection Grid ────────────────────────────────────────────── */
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+@media (max-width: 1024px) {
+  .collection-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    padding: 0 32px;
+    margin: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .collection-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 0 20px;
+    margin: 0;
+  }
+}
+
+/* ── Global Button & Interactive Styles ───────────────────── */
+button,
+[role="button"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: none;
+  outline: none;
+  border-radius: 0;
+  transition: all 0.3s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+button:focus-visible {
+  outline: 1px solid rgba(212, 175, 55, 0.5);
+  outline-offset: 4px;
+}
+
+/* ── Global Polish: Reduced Motion ─────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
