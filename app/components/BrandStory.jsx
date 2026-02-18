@@ -110,9 +110,6 @@ export default function BrandStory() {
         if (!container || !target) return;
 
         const handleMouseMove = (e) => {
-            const rect = container.getBoundingClientRect();
-
-            // ❌ REMOVED xVal and yVal (unused vars)
 
             const xPercent = (e.clientX / window.innerWidth - 0.5);
             const yPercent = (e.clientY / window.innerHeight - 0.5);
