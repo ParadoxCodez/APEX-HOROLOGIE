@@ -40,11 +40,29 @@ export const metadata: Metadata = {
     "Maîtres Horlogers depuis 1879. Discover our collection of hand-crafted Swiss luxury timepieces, each representing 280+ hours of master craftsmanship.",
   keywords:
     "luxury watches, Swiss watches, APEX HOROLOGIE, horology, timepieces",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "32x32", type: "image/x-icon" },
+      { url: "/icon.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
   openGraph: {
     title: "APEX HOROLOGIE | Swiss Luxury Timepieces",
     description: "Swiss precision since 1879",
     type: "website",
+    images: [
+      {
+        url: "/icon.png",
+        width: 512,
+        height: 512,
+        alt: "APEX HOROLOGIE Logo",
+      },
+    ],
   },
+  manifest: "/manifest.json",
 };
 
 export const viewport: Viewport = {

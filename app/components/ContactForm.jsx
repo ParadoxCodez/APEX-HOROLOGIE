@@ -304,11 +304,45 @@ export default function ContactForm() {
                         </div>
 
                         {/* Submit button */}
-                        <div className="pt-6 text-center">
+                        <div className="pt-6 flex justify-center">
+                            <style jsx global>{`
+                                .contact-submit-button {
+                                    background: #D4AF37;
+                                    color: #0a0a0a;
+                                    font-family: 'Inter', sans-serif;
+                                    font-size: 11px;
+                                    font-weight: 600;
+                                    letter-spacing: 0.2em;
+                                    text-transform: uppercase;
+                                    padding: 22px 56px;
+                                    border: none;
+                                    min-width: 300px;
+                                    height: 60px;
+                                    display: flex;
+                                    align-items: center;
+                                    justify-content: center;
+                                    cursor: none;
+                                    transition: all 0.3s ease;
+                                    white-space: nowrap;
+                                }
+
+                                .contact-submit-button:hover {
+                                    filter: brightness(0.88);
+                                    transform: scale(1.01);
+                                }
+
+                                @media (max-width: 768px) {
+                                  .contact-submit-button {
+                                    width: 100%;
+                                    padding: 20px 40px;
+                                    min-width: auto;
+                                  }
+                                }
+                            `}</style>
                             <MagneticButton
                                 type="submit"
                                 disabled={status === "submitting"}
-                                className="w-full py-4 bg-gradient-to-r from-[#D4AF37] to-[#B59121] text-[0.7rem] tracking-[0.35em] uppercase text-[#0a0a0a] font-medium rounded-sm transition-all duration-500 hover:shadow-[0_4px_30px_rgba(212,175,55,0.2)] hover:from-[#E5C158] hover:to-[#C6A232] active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none"
+                                className="contact-submit-button"
                             >
                                 {status === "submitting" ? (
                                     <span className="inline-flex items-center gap-3">

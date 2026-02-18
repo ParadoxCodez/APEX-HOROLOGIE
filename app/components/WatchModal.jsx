@@ -20,6 +20,7 @@ export default function WatchModal({ watch, isOpen, onClose }) {
   const dotsRef = useRef(null);
   const thumbnailsRef = useRef(null);
   const gearRef = useRef(null);
+  const indicatorRef = useRef(null);
 
   const [activeImage, setActiveImage] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
@@ -68,11 +69,54 @@ export default function WatchModal({ watch, isOpen, onClose }) {
     soundEngine.playHover(); // Use hover sound for subtle click feedback
   }, [isTransitioning, activeImage]);
 
+  // ── Disable Lenis & Body Scroll ───────────────────────────────────
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+      if (window.lenis) window.lenis.stop();
+    } else {
+      document.body.style.overflow = "";
+      if (window.lenis) window.lenis.start();
+    }
+    return () => {
+      document.body.style.overflow = "";
+      if (window.lenis) window.lenis.start();
+    };
+  }, [isOpen]);
+
+  // ── Scroll Indicator Logic ────────────────────────────────────────
+  useEffect(() => {
+    const panel = contentRef.current;
+    const indicator = indicatorRef.current;
+    if (!panel || !indicator) return;
+
+    const handleScroll = () => {
+      if (panel.scrollTop > 50) {
+        indicator.classList.add('hidden');
+      } else {
+        indicator.classList.remove('hidden');
+      }
+    };
+
+    // Ensure wheel event isn't blocked by anything
+    const handleWheel = (e) => {
+      e.stopPropagation();
+    };
+
+    panel.addEventListener('scroll', handleScroll);
+    panel.addEventListener('wheel', handleWheel, { passive: false });
+
+    return () => {
+      panel.removeEventListener('scroll', handleScroll);
+      panel.removeEventListener('wheel', handleWheel);
+    };
+  }, [isOpen]); // Re-attach when opened
+
   // ── OPEN Animation ────────────────────────────────────────────────
   useEffect(() => {
     if (!isOpen || !watch || !modalRef.current) return;
 
-    document.body.style.overflow = "hidden";
+    // Document body already handled above
     const modal = modalRef.current;
     modal.style.display = "grid";
 
@@ -301,6 +345,11 @@ export default function WatchModal({ watch, isOpen, onClose }) {
             <span className="wm-close-line wm-close-2" />
           </button>
 
+          {/* Scroll Indicator */}
+          <div ref={indicatorRef} className="wm-scroll-indicator">
+            SCROLL FOR MORE ↓
+          </div>
+
           {/* Content */}
           <div className="wm-detail-inner">
             <p className="wm-label wm-anim">THE COLLECTION</p>
@@ -425,8 +474,11 @@ const MODAL_CSS = `
     position: absolute;
     top: 50%; left: 50%;
     transform: translate(-50%, -50%);
-    width: 82%;
-    height: 75%;
+    width: 90%;
+    height: 88%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     z-index: 3;
     pointer-events: none; /* Let clicks pass to arrows/dots/thumbnails */
 }
@@ -439,8 +491,12 @@ const MODAL_CSS = `
 }
 
 .wm-image {
+    width: 100%;
+    height: 100%;
     object-fit: contain !important;
-    filter: drop-shadow(0 20px 60px rgba(0,0,0,0.8)) drop-shadow(0 0 40px rgba(212,175,55,0.06));
+    max-width: none;
+    max-height: none;
+    filter: drop-shadow(0 40px 100px rgba(0,0,0,0.95)) drop-shadow(0 0 80px rgba(212,175,55,0.1));
 }
 
 /* Navigation Arrows */
@@ -448,8 +504,8 @@ const MODAL_CSS = `
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    width: 36px; height: 36px;
-    background: rgba(255,255,255,0.05);
+    width: 40px; height: 40px;
+    background: rgba(255,255,255,0.04);
     border: 1px solid rgba(255,255,255,0.1);
     border-radius: 50%;
     color: rgba(255,255,255,0.6);
@@ -458,11 +514,13 @@ const MODAL_CSS = `
     display: flex; align-items: center; justify-content: center;
     transition: all 0.3s ease;
 }
-.wm-arrow-left { left: 24px; }
-.wm-arrow-right { right: 24px; }
+.wm-arrow-left { left: 30px; }
+.wm-arrow-right { right: 30px; }
+
 .wm-nav-arrow:hover {
-    background: rgba(255,255,255,0.1);
-    border-color: rgba(212,175,55,0.3);
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(212,175,55,0.4);
+    transform: translateY(-50%) scale(1.08);
     color: #fff;
 }
 .wm-nav-arrow.hidden { display: none; }
@@ -470,19 +528,19 @@ const MODAL_CSS = `
 /* Thumbnail Strip */
 .wm-thumbnail-strip {
     position: absolute;
-    bottom: 70px;
+    bottom: 100px;
     left: 50%;
     transform: translateX(-50%);
-    z-index: 4;
     display: flex;
-    gap: 8px;
+    gap: 12px;
+    z-index: 4;
 }
 .wm-thumbnail {
-    width: 60px; height: 60px;
+    width: 65px; height: 65px;
     position: relative;
-    border: 1px solid rgba(255,255,255,0.08);
+    border: 1.5px solid rgba(255,255,255,0.1);
     cursor: none;
-    transition: all 0.2s ease;
+    transition: all 0.3s ease;
 }
 .wm-thumbnail.active {
     border-color: rgba(212,175,55,0.5);
@@ -495,7 +553,7 @@ const MODAL_CSS = `
 /* Dots & Label */
 .wm-dots-container {
     position: absolute;
-    bottom: 32px;
+    bottom: 45px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 4;
@@ -536,31 +594,99 @@ const MODAL_CSS = `
 
 /* ── Right panel ────────────────────────────────────────────────── */
 .wm-detail-panel {
-  background: #0a0a0a;
-  padding: 80px 60px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
   position: relative;
-  z-index: 10; /* Above gradients if they bleed */
+  width: 100%;
+  height: 100%;
+  overflow-y: scroll; /* Force scrollbar */
+  overflow-x: hidden;
+  overscroll-behavior: contain; /* Stop scroll chaining */
+  background: #0a0a0a;
+  padding: 0;
+  display: block;
+  z-index: 10;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Bottom fade to indicate more content */
+.wm-detail-panel::after {
+  content: '';
+  position: sticky;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 80px;
+  background: linear-gradient(to top, rgba(10,10,10,1) 0%, rgba(10,10,10,0.9) 40%, transparent 100%);
+  pointer-events: none;
+  z-index: 20;
+}
+
+/* Elegant Scrollbar */
+.wm-detail-panel::-webkit-scrollbar {
+  width: 6px;
+}
+.wm-detail-panel::-webkit-scrollbar-track {
+  background: rgba(255,255,255,0.05);
+}
+.wm-detail-panel::-webkit-scrollbar-thumb {
+  background: rgba(212,175,55,0.4);
+  border-radius: 3px;
+}
+.wm-detail-panel::-webkit-scrollbar-thumb:hover {
+  background: rgba(212,175,55,0.6);
 }
 
 .wm-detail-inner {
-  max-width: 500px;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  min-height: 100%;
+  padding: 100px 60px 160px 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0;
 }
 
-/* Close button */
-.wm-close {
+/* Scroll Indicator */
+.wm-scroll-indicator {
   position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-inter), sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(212,175,55,0.5);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 30;
+  opacity: 1;
+  transition: opacity 0.3s ease;
+  animation: wm-bounce 2s infinite;
+}
+.wm-scroll-indicator.hidden {
+  opacity: 0;
+}
+@keyframes wm-bounce {
+  0%, 20%, 50%, 80%, 100% {transform: translateX(-50%) translateY(0);}
+  40% {transform: translateX(-50%) translateY(-5px);}
+  60% {transform: translateX(-50%) translateY(-3px);}
+}
+
+/* Close button - Fixed to stay visible */
+.wm-close {
+  position: fixed;
   top: 32px;
   right: 40px;
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
   background: none;
   border: none;
   cursor: none;
-  z-index: 10;
+  z-index: 2100; /* Above everything */
   transition: transform 0.3s ease;
 }
 .wm-close:hover { transform: rotate(90deg); }
@@ -577,10 +703,10 @@ const MODAL_CSS = `
 .wm-close-1 { transform: translateY(-50%) rotate(45deg); }
 .wm-close-2 { transform: translateY(-50%) rotate(-45deg); }
 
-/* Typography */
+/* Typography & Spacing */
 .wm-label {
   font-family: var(--font-inter), sans-serif;
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.4em;
   color: #D4AF37;
   text-transform: uppercase;
@@ -593,14 +719,14 @@ const MODAL_CSS = `
   font-weight: 300;
   color: #ffffff;
   line-height: 1.1;
-  margin: 0 0 8px 0;
+  margin: 0 0 12px 0;
 }
 
 .wm-ref-row {
     display: flex;
     align-items: center;
     gap: 20px;
-    margin-bottom: 20px;
+    margin-bottom: 24px;
 }
 
 .wm-reference {
@@ -628,41 +754,50 @@ const MODAL_CSS = `
   width: 40px;
   height: 1px;
   background: #D4AF37;
-  margin: 0 0 20px 0;
+  margin: 0 0 28px 0;
 }
 
 .wm-tagline {
   font-family: var(--font-playfair), serif;
   font-style: italic;
-  font-size: 18px;
-  color: rgba(255,255,255,0.6);
-  margin: 0 0 28px 0;
-  line-height: 1.4;
+  font-size: 19px;
+  color: rgba(255,255,255,0.65);
+  margin: 0 0 32px 0;
+  line-height: 1.5;
 }
 
 .wm-desc {
   font-family: var(--font-inter), sans-serif;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 300;
-  color: rgba(255,255,255,0.5);
+  color: rgba(255,255,255,0.6);
   line-height: 1.8;
-  max-width: 440px;
-  margin: 0 0 40px 0;
+  max-width: 100%;
+  margin: 0 0 48px 0;
 }
 
 /* Specs grid */
 .wm-specs {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
   border-top: 1px solid rgba(255,255,255,0.06);
-  margin-bottom: 40px;
+  margin-bottom: 48px;
 }
 
 .wm-spec-item {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 0;
   border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.wm-spec-item.even {
+    background: rgba(255,255,255,0.015);
+    padding-left: 20px;
+}
+.wm-spec-item.odd {
+    padding-right: 20px;
 }
 .wm-spec-item.even {
     background: rgba(255,255,255,0.02);
@@ -686,55 +821,75 @@ const MODAL_CSS = `
 /* CTAs */
 .wm-ctas {
   display: flex;
+  width: 100%;
   gap: 16px;
-  flex-wrap: wrap;
+  margin-top: 0;
+  margin-bottom: 24px;
+  flex-shrink: 0;
+}
+
+.wm-cta-primary,
+.wm-cta-secondary {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  justify-content: center;
+  white-space: nowrap;
 }
 
 .wm-cta-primary {
   background: #D4AF37;
   color: #0a0a0a;
   border: none;
-  padding: 16px 32px;
+  padding: 18px 24px;
   font-family: var(--font-inter), sans-serif;
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.2em;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
   cursor: none;
-  transition: filter 0.3s ease;
+  transition: all 0.3s ease;
 }
-.wm-cta-primary:hover { filter: brightness(0.9); }
+.wm-cta-primary:hover { 
+  filter: brightness(0.9);
+  transform: translateY(-1px);
+}
 
 .wm-cta-secondary {
   background: transparent;
-  color: rgba(255,255,255,0.7);
+  color: rgba(255,255,255,0.8);
   border: 1px solid rgba(255,255,255,0.2);
-  padding: 16px 32px;
+  padding: 18px 24px;
   font-family: var(--font-inter), sans-serif;
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.2em;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
   cursor: none;
-  transition: border-color 0.3s ease, color 0.3s ease;
+  transition: all 0.3s ease;
 }
 .wm-cta-secondary:hover {
-  border-color: #ffffff;
-  color: #ffffff;
+  border-color: #D4AF37;
+  color: #D4AF37;
+  transform: translateY(-1px);
 }
 
 .wm-actions-row {
     display: flex;
-    gap: 24px;
-    margin-top: 24px;
+    gap: 32px;
+    margin-top: 8px;
+    margin-bottom: 0;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
 }
 .wm-action-btn {
-    background: none; border: none; padding: 0;
+    background: none; border: none; padding: 10px;
     display: flex; align-items: center; gap: 8px;
     font-family: var(--font-inter), sans-serif;
-    font-size: 9px;
-    letter-spacing: 0.2em;
-    color: rgba(255,255,255,0.3);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: rgba(255,255,255,0.4);
     cursor: none;
-    transition: color 0.3s ease;
+    transition: all 0.3s ease;
 }
 .wm-action-btn:hover {
     color: #D4AF37;
@@ -757,32 +912,45 @@ const MODAL_CSS = `
 
 @media (max-width: 768px) {
   .wm-modal {
-    grid-template-columns: 1fr;
-    grid-template-rows: 50vh 1fr;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow-y: auto; /* Main scroll */
   }
   
-  .wm-image-panel { height: 100%; }
-  
-  /* Hide thumbnails on mobile, only dots */
-  .wm-thumbnail-strip { display: none; }
-  
-  .wm-dots-container { bottom: 20px; }
+  .wm-image-panel {
+    height: 50vh;
+    min-height: 400px; /* Minimum height for image */
+    flex-shrink: 0;
+  }
   
   .wm-detail-panel {
-    padding: 40px 24px;
-    justify-content: flex-start;
-    overflow-y: auto;
+    height: auto;
+    min-height: auto;
+    overflow: visible; /* Let modal scroll */
+    padding: 0;
   }
-  
-  .wm-carousel-container {
-      width: 75%; height: 85%;
-  }
-  
-  /* Smaller Arrows */
-  .wm-nav-arrow { width: 28px; height: 28px; }
-  .wm-arrow-left { left: 16px; }
-  .wm-arrow-right { right: 16px; }
 
-  .wm-close { top: 16px; right: 20px; }
+  .wm-detail-inner {
+    padding: 40px 24px 100px 24px;
+    min-height: auto;
+  }
+  
+  .wm-ctas {
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .wm-cta-primary,
+  .wm-cta-secondary {
+    width: 100%;
+  }
+
+  .wm-specs {
+    grid-template-columns: 1fr;
+  }
+  
+  .wm-close { top: 20px; right: 20px; z-index: 2200; width: 40px; height: 40px; background: rgba(0,0,0,0.5); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .wm-close-line { width: 50%; left: 25%; }
 }
 `;
